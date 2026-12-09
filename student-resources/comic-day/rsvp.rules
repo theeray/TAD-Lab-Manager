@@ -1,0 +1,42 @@
+    // Event inbox: the verified organizer owns these private, immutable RSVPs.
+    // IDs: random UUIDv4. Every key is required; omitted answers are empty strings.
+    // name (1–100), email (≤254), age (0–3 digits), emergencyName (≤100),
+    // emergencyPhone (≤30), school (≤150), artPass ('yes'/'no'/'') are strings.
+    // submittedAt is a server timestamp. No public reads or edits.
+    match /comicDay2027Rsvps/{rsvpId} {
+      function isRosterOwner() {
+        return request.auth != null
+          && request.auth.token.email_verified == true
+          && request.auth.token.email is string
+          && request.auth.token.email.lower() == 'eric.carlson.2@bemidjistate.edu';
+      }
+
+      function isSingleLine(value, maxLength) {
+        return value is string && value.size() <= maxLength
+          && value.matches('[^[:cntrl:]]*');
+      }
+
+      function isValidRsvp(data) {
+        let fields = ['name', 'email', 'age', 'emergencyName', 'emergencyPhone',
+                      'school', 'artPass', 'submittedAt'];
+        return data.keys().hasAll(fields) && data.keys().hasOnly(fields)
+          && isSingleLine(data.name, 100) && data.name.matches('.*\\S.*')
+          && isSingleLine(data.email, 254)
+          && data.email.matches('^[^@\\s]+@[^@\\s.]+(\\.[^@\\s.]+)+$')
+          && data.age is string && data.age.matches('^[0-9]{0,3}$')
+          && isSingleLine(data.emergencyName, 100)
+          && isSingleLine(data.emergencyPhone, 30)
+          && (data.emergencyPhone == '' ||
+              (data.emergencyPhone.matches('^[0-9 +().#-]+$') &&
+               data.emergencyPhone.matches('.*[0-9].*')))
+          && isSingleLine(data.school, 150)
+          && data.artPass in ['', 'yes', 'no']
+          && data.submittedAt is timestamp && data.submittedAt == request.time;
+      }
+
+      // January 16, 2027, 00:00 Central (CST), exclusive. No update grants.
+      allow create: if request.time < timestamp.value(1800079200000)
+        && rsvpId.matches('^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$')
+        && isValidRsvp(request.resource.data);
+      allow read, delete: if isRosterOwner();
+    }
