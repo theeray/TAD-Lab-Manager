@@ -31,7 +31,8 @@ function renderConnectSocial() {
     const title = id === 'external-tad-instagram' ? 'Instagram' : 'Facebook';
     return outwardLink(profile, {title, art});
   }).join('');
-  main.querySelector('.link-page').insertAdjacentHTML('beforeend', linkGroup('Social Media', buttons, 'social-media'));
+  if (buttons) main.querySelector('.link-page > .link-stack').insertAdjacentHTML('afterbegin',
+    `<section class="link-stack" id="social-media" aria-label="Social Media">${buttons}</section>`);
 }
 
 """

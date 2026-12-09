@@ -6,6 +6,7 @@ import hashlib
 import json
 import re
 import secrets
+import socket
 import subprocess
 import sys
 import time
@@ -51,7 +52,9 @@ def validate(before, payload):
                 (path in SHARED or path.startswith((EVENT, '/assets/comic-book-in-a-day/', '/assets/comic-day/'))),
                 'Unexpected path in the Comic Book in a Day package: ' + path)
         hashes = allowed_before(value)
-        require((not isinstance(value, list) or len(hashes) == 2 or (path in ('/app.js', '/index.html') and len(hashes) == 5))
+        require((not isinstance(value, list) or len(hashes) == 2
+                 or (path in ('/comic-day.css', '/comic-day.js') and len(hashes) == 3)
+                 or (path in ('/app.js', '/index.html') and len(hashes) in (5, 6)))
                 and all((i == 0 and digest is None) or
                         (isinstance(digest, str) and re.fullmatch('[0-9a-f]{64}', digest))
                         for i, digest in enumerate(hashes)),
@@ -100,8 +103,16 @@ def request(url, method='GET', data=None, authenticated=False):
                 except Exception:
                     why = exc.reason
                 raise RuntimeError(f'{method} {urlsplit(url).path}: HTTP {exc.code} {why}') from None
-        except (URLError, TimeoutError):
-            if attempt == 3 or method != 'GET':
+        except (URLError, TimeoutError, socket.gaierror) as exc:
+            reason = getattr(exc, 'reason', exc)
+            # DNS resolution failed before connecting. Never replay a write
+            # after an ambiguous timeout or a server response.
+            if isinstance(reason, socket.gaierror) and reason.errno == socket.EAI_AGAIN:
+                host = urlsplit(url).hostname
+                if attempt == 3:
+                    raise RuntimeError(f'Could not resolve {host} for {method} after four tries.') from None
+                print(f'DNS lookup for {host} failed temporarily. Retrying…', flush=True)
+            elif attempt == 3 or method != 'GET':
                 raise
         time.sleep(2 ** attempt)
 
@@ -196,8 +207,8 @@ def stage(source, original, changes):
         require(endpoint == UPLOAD + version.rsplit('/', 1)[-1] + '/files', 'Unexpected upload destination.')
         request(endpoint + '/' + digest, 'POST', blobs[digest], True)
 
-    with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
-        list(pool.map(upload, response.get('uploadRequiredHashes', [])))
+    for digest in response.get('uploadRequiredHashes', []):
+        upload(digest)
     final = api(version, {'status': 'FINALIZED'}, 'PATCH', updateMask='status')
     require(final.get('status') == 'FINALIZED', 'The new version did not finalize.')
     require(api(version).get('config', {}) == api(source).get('config', {}),
@@ -286,15 +297,28 @@ def main():
     global access
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true', help='Verify the existing site without deploying.')
+    parser.add_argument('--layout-only', action='store_true',
+                        help='Update just the event album, dots and Connect link placement on the existing site.')
     args = parser.parse_args()
     with zipfile.ZipFile(sys.argv[0]) as archive:
         before, payload = package(archive)
         snippet = archive.read('comic-day.rules').decode('utf-8')
-    from rules_deploy import install_rules
-    print('Student Resources: event page and private attendance rules:', HOST + EVENT, flush=True)
+    if args.layout_only:
+        print('Hosting only: Comic Day album, dots and Connect links.', flush=True)
+        before = {'/app.js': '37a79753252d500e8349cd2eaed3449a97d233b9407bdcf968f73b74c9e40f26',
+                  '/comic-day.css': '17a5993928a23f09636f36d8378c0defd3c57a2d654a56d5b2170bcc4de02a30',
+                  '/comic-day.js': 'a32ab18e3c52a70c26a7c4a9c2de6aa8dda1879321ccdf4b174aa397fc52f2ae',
+                  '/assets/comic-day/gallery.js': None}
+        before.update({p: None for p in payload if p.startswith('/assets/comic-day/album/')})
+        payload = {p: payload[p] for p in before}
+        configure = None
+    else:
+        from rules_deploy import install_rules
+        print('Student Resources: event page and private attendance rules:', HOST + EVENT, flush=True)
+        configure = lambda check: install_rules(access, snippet, check_only=check)
     access = subprocess.check_output(['gcloud', 'auth', 'print-access-token'], text=True).strip()
     require(access, 'Please authorize Cloud Shell first.')
-    run(before, payload, args.check, lambda check: install_rules(access, snippet, check_only=check))
+    run(before, payload, args.check, configure)
 
 
 if __name__ == '__main__':

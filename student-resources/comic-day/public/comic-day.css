@@ -2,9 +2,8 @@
 body[data-theme="comic-day"]{
   --paper:#fff9e9;--ink:#18213a;--border:#18213a;--shadow:#18213a;--face:#fff;--focus:#065ec4;
   --red:#e6463e;--gold:#ffdb4d;--sky:#84daf1;--page-width:37.5rem;
-  background-image:radial-gradient(ellipse 29rem 32rem at 50% 13rem,#fff9e9 35%,transparent 105%),
-    radial-gradient(circle,#e9d5b76e 1px,transparent 1.4px);
-  background-size:auto,7px 7px;
+  background-image:radial-gradient(circle,#e9d5b76e 1px,transparent 1.4px);
+  background-size:7px 7px;
 }
 .cb-event,.cb-signup{padding-top:clamp(1.5rem,3vw,2.25rem)}
 .cb-event .list-masthead,.cb-signup .list-masthead{gap:.65rem;margin-bottom:1.4rem}
@@ -71,3 +70,48 @@ body[data-theme="comic-day"] .footer-nav{padding-bottom:2rem}
   .cb-event .cb-schedule{font-size:clamp(.88rem,4vw,1.06rem)}
   .cb-event .list-group{margin-top:1.6rem}
 }
+
+.cb-album-link{display:grid;width:100%;justify-items:center;text-decoration:none;gap:.65rem}
+.cb-album-link .cb-photo{display:block}
+.cb-album-label{display:inline-flex;align-items:center;gap:.5rem;font-weight:700;font-size:1.04rem;text-decoration:underline;text-underline-offset:.2rem}
+.cb-album-label span{font-size:1.3rem;line-height:1}
+.cb-album-link:hover .cb-photo{box-shadow:4px 5px var(--red)}
+.cb-gallery{--page-width:52rem}
+.cb-gallery .list-avatar{width:5.3rem}
+.cb-gallery .list-masthead{margin-bottom:1.35rem}
+.cb-gallery h1{font-size:clamp(2.8rem,11vw,4.5rem)}
+.cb-feature{margin-top:1.6rem;text-align:center}
+.cb-years{display:flex;gap:clamp(.4rem,2vw,.9rem);justify-content:center}
+.cb-years a{font-weight:700;border:2px solid var(--ink);box-shadow:2px 3px var(--ink);background:var(--gold);border-radius:2rem;padding:.55rem clamp(.55rem,3vw,1.3rem);text-decoration:none}
+.cb-years a:hover{background:var(--sky)}
+.cb-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);align-items:start;gap:1.2rem}
+@media(max-width:620px){.cb-grid{grid-template-columns:minmax(0,1fr)}}
+.cb-print,.cb-archive{border:2px solid var(--ink);border-radius:.85rem;box-shadow:3px 4px var(--ink);background:#fff;overflow:hidden}
+.cb-print{padding:0;cursor:zoom-in;display:flex;flex-direction:column;align-items:stretch;text-align:left}
+.cb-print:hover{box-shadow:4px 5px var(--red)}
+.cb-print img{display:block;width:100%;height:auto;border-bottom:2px solid var(--ink)}
+.cb-print span{padding:.78rem 1rem;display:flex;align-items:center;justify-content:space-between;gap:.6rem;font-weight:600;line-height:1.35}
+.cb-print b{font-size:1.45rem;line-height:1}
+.cb-wide{grid-column:1/-1}
+.cb-print b{display:flex;align-items:center}
+.cb-archive{margin:1.1rem 0;padding:1rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.85rem}
+.cb-archive h3{font-size:1.2rem}
+.cb-archive div{display:flex;gap:.5rem;flex-wrap:wrap}
+.cb-archive a,.cb-more-photos a{text-underline-offset:.18em;font-weight:650}
+.cb-archive div a,.cb-viewer button{border-radius:2rem;background:var(--gold);border:1.75px solid var(--ink);padding:.55rem .82rem;text-decoration:none;cursor:pointer;line-height:1.35;font-weight:650}
+.cb-archive div a:hover,.cb-viewer button:hover{background:var(--sky)}
+.cb-more-photos{margin:.85rem 0;line-height:1.55}
+.cb-viewer{width:fit-content;max-width:96vw;max-height:94dvh;background:var(--paper);padding:.9rem;border:2px solid var(--ink);border-radius:1rem;color:var(--ink)}
+.cb-viewer::backdrop{background:rgb(10 15 32 / .86)}
+body:has(.cb-viewer[open]){overflow:hidden}
+.cb-bar,.cb-arrows{display:flex;align-items:center;justify-content:space-between;gap:1rem;font-weight:650}
+.cb-bar{gap:.45rem}
+.cb-bar span{margin-right:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cb-stage{overflow:auto;width:min(var(--natural),calc(96vw - 2rem - 4px));max-height:64dvh;margin:.8rem 0;overscroll-behavior:contain}
+.cb-stage img{display:block;width:auto;max-height:64dvh;height:auto;object-fit:contain;margin:auto}
+.cb-stage.cb-zoom img{max-width:none;max-height:none;width:var(--natural)}
+.cb-viewer{margin:auto}
+@media(max-width:365px){.cb-viewer button{font-size:.9rem;padding:.6rem .65rem}.cb-bar{font-size:.9rem}}
+.cb-caption{max-width:65ch;font-weight:600}
+.cb-arrows{margin-top:1rem}
+@media(max-width:520px){.cb-archive{padding:.9rem .75rem}.cb-archive div{gap:.38rem}.cb-archive div a{padding:.6rem .53rem;font-size:.92rem}}

@@ -5,7 +5,8 @@ export const route = '/events/comic-book-in-a-day/';
 const params = new URLSearchParams(location.search);
 const roster = params.get('roster') === '1';
 const signup = params.get('attend') === '1';
-export const canRefresh = !roster && !signup;
+const album = params.get('photos') === '1';
+export const canRefresh = !roster && !signup && !album;
 const icons = {
   pencil:'<path d="m5 16-1 5 5-1L21 8l-4-4L5 16Zm9-9 4 4M5 16l4 4M4 4h6M4 8h3"/>',
   star:'<path d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z"/>',
@@ -40,6 +41,13 @@ export function renderEvent(main, resources) {
     return;
   }
   if (signup) { renderAttendance(main, mast, route); return; }
+  if (album) {
+    main.innerHTML = '<p class="loading" role="status">Opening the photo album…</p>';
+    import('./assets/comic-day/gallery.js?v=20261209')
+      .then(m => m.renderGallery(main, mast, route))
+      .catch(() => { main.innerHTML = '<p class="loading">The album didn’t load. <a href="'+route+'">Return to Comic Book in a Day</a></p>'; });
+    return;
+  }
   const byId = new Map(resources.map(r=>[r.id,r]));
   const buttons = order.map(([id,icon],i) => {
     const row = byId.get(id);
@@ -55,11 +63,18 @@ export function renderEvent(main, resources) {
       ${mast}
       <h1>Comic Book in a Day!</h1>
       <p class="cb-date">Friday, January 15, 2027<span class="cb-hours">8 AM to 3 PM Central</span></p>
-      <figure class="cb-photo"><img src="/assets/comic-day/group.jpg" width="1280" height="208" alt="Students and artists at a previous Comic Book in a Day gathering at BSU" fetchpriority="high"></figure>
+      <a class="cb-album-link" href="${route}?photos=1">
+        <span class="cb-photo"><img src="/assets/comic-day/album/2026-banner-small.webp" width="1400" height="283" alt="The 2026 Comic Book in a Day group behind the drawing tables at Bemidji State" fetchpriority="high"></span>
+        <span class="cb-album-label">View photo album · 2023–2026 <span aria-hidden="true">→</span></span>
+      </a>
     </header>
     ${linkGroup('Get involved',buttons.slice(0,4).join(''),'participate')}
     ${linkGroup('Find us at BSU',buttons.slice(4,6).join(''),'directions')}
     ${linkGroup('Prepare your artwork',buttons.slice(6).join('') + [...byId.values()].map(r=>outwardLink(r)).join(''),'artwork')}
+    <a class="cb-album-link cb-feature" href="${route}?photos=1#year-2023">
+      <span class="cb-photo"><img loading="lazy" src="/assets/comic-day/album/2023-group-small.webp" width="960" height="564" alt="The 2023 BSU artists beside a screen showing their online teammates and comic lettering."></span>
+      <span class="cb-album-label">See the 2023 group and winning covers <span aria-hidden="true">→</span></span>
+    </a>
     ${linkGroup('Questions?',contact,'contact')}
     <img class="cb-school" src="/assets/comic-day/school.jpg" width="1280" height="460" alt="School of Technology, Art &amp; Design, Bemidji State University">
   </article>`;

@@ -167,11 +167,11 @@ def stage(source, original, changes):
 PATHS = ('/app.js', '/index.html')
 KNOWN = {
     ('8a7ff9f50e78ea9ef9847b1f8858b17a2d5fceed548656ce878cc5d25ce7741d', '1bfaecea20ff1334544bb34a3d45a4f0c0450929b4271ee46ec52af7a5f4f56f'):
-        ('0b04e1bae9a4ee831eac815b4d07b1fdb4def4165e6a544430bb96f325a6bed8', 'd66f289949088b6cc0b6892d2a0df8a90a75fde52c6e323818c07404e5f13ad1'),
+        ('204e13bca4270780ffb276f6c8c5107cd9d9fbfb6d56dc37cfd30fb34a5c21ad', 'd66f289949088b6cc0b6892d2a0df8a90a75fde52c6e323818c07404e5f13ad1'),
     ('d465e9166e9f96045d399962e6adfdb6122e38084262c4504f43b94ec1c3df04', '639200ba87fe9e15aff68d5817c9aa7d88bfb5abd47d791f2815dfc542673987'):
-        ('f54f0c03681e0f08a6d3d77132cced0faaf683bad11041173b0073973e25b655', 'd7bad397b029acbc0faaf40892b50a9c62447fac632b71104a0051a6a31518af'),
+        ('6c1c0ab6e5787314661d6864497b0641504060325838c9dd4627e773f520bbdb', 'd7bad397b029acbc0faaf40892b50a9c62447fac632b71104a0051a6a31518af'),
     ('97c11e5d913eeaa24de9cb1415c7ebe51f9aa238714283ac9c912a9466e187dc', '5c3b039e3936b1da0ce69c8832ee3010384008b7ac6389957f32e10be0e1a7b6'):
-        ('37a79753252d500e8349cd2eaed3449a97d233b9407bdcf968f73b74c9e40f26', '8c8adc49464189defa3e9d3775ebeb427f47ef132aa753f75c8c0a22a436a3d3'),
+        ('3f118c0b93ffb98251bb652b49a2643437609a7edb9139adddd87dbaffb7f2c9', '8c8adc49464189defa3e9d3775ebeb427f47ef132aa753f75c8c0a22a436a3d3'),
 }
 
 
@@ -208,7 +208,8 @@ function renderConnectSocial() {
     const title = id === 'external-tad-instagram' ? 'Instagram' : 'Facebook';
     return outwardLink(profile, {title, art});
   }).join('');
-  main.querySelector('.link-page').insertAdjacentHTML('beforeend', linkGroup('Social Media', buttons, 'social-media'));
+  if (buttons) main.querySelector('.link-page > .link-stack').insertAdjacentHTML('afterbegin',
+    `<section class="link-stack" id="social-media" aria-label="Social Media">${buttons}</section>`);
 }
 
 """
