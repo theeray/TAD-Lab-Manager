@@ -26,6 +26,7 @@ SHARED = {'/app.js', '/index.html', '/collections.js', '/link-lists.css', '/data
           '/comic-day.css', '/comic-day.js', '/comic-attendance.js',
           '/comic-book-in-a-day.js', '/comic-book-in-a-day.css'}
 access = None
+ALBUM_PAGE = 'bae81ba873f46a9b96635f3b832d078a843072500ff40cb5ffc71be92f15e1f4'
 
 
 def require(condition, message):
@@ -54,6 +55,7 @@ def validate(before, payload):
         hashes = allowed_before(value)
         require((not isinstance(value, list) or len(hashes) == 2
                  or (path in ('/comic-day.css', '/comic-day.js') and len(hashes) == 3)
+                 or (path == '/comic-day.js' and len(hashes) == 4 and hashes[-1] == ALBUM_PAGE)
                  or (path in ('/app.js', '/index.html') and len(hashes) in (5, 6)))
                 and all((i == 0 and digest is None) or
                         (isinstance(digest, str) and re.fullmatch('[0-9a-f]{64}', digest))
@@ -297,17 +299,27 @@ def main():
     global access
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true', help='Verify the existing site without deploying.')
-    parser.add_argument('--layout-only', action='store_true',
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--cover-only', action='store_true',
+                      help='Restore the undated group cover on the existing album-enabled event page.')
+    mode.add_argument('--layout-only', action='store_true',
                         help='Update just the event album, dots and Connect link placement on the existing site.')
     args = parser.parse_args()
     with zipfile.ZipFile(sys.argv[0]) as archive:
         before, payload = package(archive)
         snippet = archive.read('comic-day.rules').decode('utf-8')
-    if args.layout_only:
+    if args.cover_only:
+        print('Hosting only: restore the undated cover on the event homepage.', flush=True)
+        require(sha(read('/assets/comic-day/group.jpg')) == 'a64d8ab705c79f132944d5fb10efbe3200d2db0bb77394983ee2c2176c56a312',
+                'The original undated cover is missing or has changed. No release was made.')
+        before = {'/comic-day.js': ALBUM_PAGE}
+        payload = {'/comic-day.js': payload['/comic-day.js']}
+        configure = None
+    elif args.layout_only:
         print('Hosting only: Comic Day album, dots and Connect links.', flush=True)
         before = {'/app.js': '37a79753252d500e8349cd2eaed3449a97d233b9407bdcf968f73b74c9e40f26',
                   '/comic-day.css': '17a5993928a23f09636f36d8378c0defd3c57a2d654a56d5b2170bcc4de02a30',
-                  '/comic-day.js': 'a32ab18e3c52a70c26a7c4a9c2de6aa8dda1879321ccdf4b174aa397fc52f2ae',
+                  '/comic-day.js': ['a32ab18e3c52a70c26a7c4a9c2de6aa8dda1879321ccdf4b174aa397fc52f2ae', ALBUM_PAGE],
                   '/assets/comic-day/gallery.js': None}
         before.update({p: None for p in payload if p.startswith('/assets/comic-day/album/')})
         payload = {p: payload[p] for p in before}

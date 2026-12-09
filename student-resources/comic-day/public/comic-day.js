@@ -64,7 +64,7 @@ export function renderEvent(main, resources) {
       <h1>Comic Book in a Day!</h1>
       <p class="cb-date">Friday, January 15, 2027<span class="cb-hours">8 AM to 3 PM Central</span></p>
       <a class="cb-album-link" href="${route}?photos=1">
-        <span class="cb-photo"><img src="/assets/comic-day/album/2026-banner-small.webp" width="1400" height="283" alt="The 2026 Comic Book in a Day group behind the drawing tables at Bemidji State" fetchpriority="high"></span>
+        <span class="cb-photo"><img src="/assets/comic-day/group.jpg" width="1280" height="208" alt="Comic Book in a Day participants gathered with their drawings at Bemidji State" fetchpriority="high"></span>
         <span class="cb-album-label">View photo album · 2023–2026 <span aria-hidden="true">→</span></span>
       </a>
     </header>
