@@ -1,0 +1,41 @@
+name: Set up Lab Manager's short Firebase Hosting address
+on:
+  push:
+    branches: [hosting/tadlabs-short-address]
+    paths: ['.github/workflows/prepare-tadlabs-site.yml']
+permissions:
+  contents: read
+concurrency: tadlabs-site-creation
+jobs:
+  publish_short_site:
+    if: github.repository == 'theeray/TAD-Lab-Manager'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify legacy, QR and machine routes
+        run: node --test scripts/canonical-redirect.test.mjs
+      - name: Install the Firebase CLI
+        run: npm install -g firebase-tools@15.32.0
+      - name: Authenticate using Lab Manager's existing deployment account
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_TAD_LAB_MANAGER }}
+      - name: Claim the short address in the original project only
+        run: firebase hosting:sites:create tadlabs --project tad-lab-manager --non-interactive
+      - name: Copy the current production site to the new address only
+        run: |
+          for attempt in 1 2 3 4 5; do
+            if firebase hosting:clone tad-lab-manager:live tadlabs:live --project tad-lab-manager --non-interactive; then exit 0; fi
+            sleep 12
+          done
+          exit 1
+      - name: Check public app before any redirect is enabled
+        run: |
+          curl --fail --retry 8 --retry-delay 6 --retry-all-errors --max-time 20 --silent --show-error https://tadlabs.web.app/ -o "$RUNNER_TEMP/tad-check.html"
+          grep -Fq '<title>TAD Lab Manager</title>' "$RUNNER_TEMP/tad-check.html"
