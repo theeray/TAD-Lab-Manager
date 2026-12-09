@@ -48,21 +48,23 @@ This release intentionally does **not** include Cloud Functions, Trigger Email, 
 
 ## Machines
 
-`data/machines.json` contains the 40-machine inventory used by the branded home page and the Firebase seed function. Stable machine IDs are used for maintenance links.
+`data/machines.json` contains the 41-machine inventory used by the branded home page and the Firebase seed function. Stable machine IDs are used for maintenance links.
 
 A maintenance URL has this form:
 
-`https://tad-lab-manager.web.app/maintenance/index.html?machine=MACHINE-ID#report`
+`https://tadlabs.web.app/maintenance/index.html?machine=MACHINE-ID#report`
 
 Existing physical QR codes can remain on the machines if they already open Linktrees. Update the **Report a Problem** Linktree button to the machine-specific URL above.
 
 ## Hosting and permanent links
 
-**Permanent site:** https://tad-lab-manager.web.app/
+**Permanent site:** https://tadlabs.web.app/
 
-GitHub Pages at https://theeray.github.io/TAD-Lab-Manager/ and the
-`tad-lab-manager.firebaseapp.com` alias redirect app pages to the permanent
-site. Paths, query parameters, and fragment identifiers are preserved, so
+The Firebase project remains `tad-lab-manager`. The Hosting sites `tadlabs` and
+`tad-lab-manager` serve the same build. GitHub Pages at
+https://theeray.github.io/TAD-Lab-Manager/, the previous
+`tad-lab-manager.web.app` address and both `.firebaseapp.com` aliases forward
+app pages to the permanent site. Paths, query parameters, and fragment identifiers are preserved, so
 machine QR links and estimator bookmarks still open the correct tool.
 Firebase's reserved `/__/` authentication handlers are not redirected.
 
@@ -80,10 +82,20 @@ preview channels.
 Already-deleted preview URLs, including an expired URL's random suffix, cannot
 be recovered by creating another channel with the same name.
 
-The existing production workflow deploys the app from `main`. Check both
-production and GitHub Pages deployment results after changes. Local preview
-hosts are left alone. Browser-local saved estimates remain stored on their
-original origin; the redirect does not transfer them to the new origin.
+The existing production workflow deploys both Hosting sites from `main`.
+Create the `tadlabs` site in the existing Firebase project before deploying
+this configuration. Check both Hosting sites and GitHub Pages after changes.
+Preview and development hosts stay on their own domains. Printed machine
+codes always use the permanent address, even when generated on a preview.
+
+### Recover estimates saved before the address change
+
+Saved estimates stay in the original browser, profile, and domain. In that
+same browser, open [the previous estimator](https://tad-lab-manager.web.app/projects/index.html?recover=1)
+and choose **Backup JSON**. Use **Restore JSON** at
+[the new estimator](https://tadlabs.web.app/projects/index.html) to restore them.
+Import replaces the estimates in that browser at the new address. If you
+have already saved new estimates, back them up separately before importing.
 
 Run the redirect checks with `node --test scripts/canonical-redirect.test.mjs`.
 See `FIREBASE-SETUP.md` for the original Firebase setup reference.

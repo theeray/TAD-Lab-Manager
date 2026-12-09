@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 export const PROJECT = 'tad-lab-manager';
 export const CUTOFF = '2026-10-21T18:24:38Z';
-export const DESTINATION = 'https://tad-lab-manager.web.app';
+export const DESTINATION = 'https://tadlabs.web.app';
 
 export function legacyChannels(channels) {
   return channels.filter(channel => {

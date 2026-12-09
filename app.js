@@ -79,7 +79,7 @@ function renderMachinePage(){
  const id=new URLSearchParams(location.search).get('id'),m=machines.find(x=>x.id===id);
  if(!m){el.innerHTML='<div class="content-card"><h1>Machine not found</h1><p>Return to the TAD Lab Manager machine directory.</p></div>';return}
  document.title=`${m.name} — TAD Lab Manager`;
- const pageUrl=location.href.split('#')[0];
+ const pageUrl='https://tadlabs.web.app/machine.html?id='+encodeURIComponent(m.id);
  const qr=`https://api.qrserver.com/v1/create-qr-code/?size=320x320&data=${encodeURIComponent(pageUrl)}`;
  const related=tutorialsForMachine(m);
  const links=[
