@@ -51,7 +51,7 @@ def validate(before, payload):
                 (path in SHARED or path.startswith((EVENT, '/assets/comic-book-in-a-day/', '/assets/comic-day/'))),
                 'Unexpected path in the Comic Book in a Day package: ' + path)
         hashes = allowed_before(value)
-        require((not isinstance(value, list) or len(hashes) == 2)
+        require((not isinstance(value, list) or len(hashes) == 2 or (path in ('/app.js', '/index.html') and len(hashes) == 5))
                 and all((i == 0 and digest is None) or
                         (isinstance(digest, str) and re.fullmatch('[0-9a-f]{64}', digest))
                         for i, digest in enumerate(hashes)),
