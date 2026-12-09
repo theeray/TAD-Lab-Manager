@@ -36,6 +36,12 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def allowed_before(value):
+    # A scalar is the unmodified site's checksum (or absent). A pair also
+    # accepts that path's exact bytes from the previous Comic Day release.
+    return value if isinstance(value, list) else [value]
+
+
 def validate(before, payload):
     require(isinstance(before, dict) and before and before.keys() == payload.keys(),
             'The package must include one before-checksum for each target file.')
@@ -44,7 +50,11 @@ def validate(before, payload):
                 and '..' not in path and
                 (path in SHARED or path.startswith((EVENT, '/assets/comic-book-in-a-day/', '/assets/comic-day/'))),
                 'Unexpected path in the Comic Book in a Day package: ' + path)
-        require(value is None or isinstance(value, str) and re.fullmatch('[0-9a-f]{64}', value),
+        hashes = allowed_before(value)
+        require((not isinstance(value, list) or len(hashes) == 2)
+                and all((i == 0 and digest is None) or
+                        (isinstance(digest, str) and re.fullmatch('[0-9a-f]{64}', digest))
+                        for i, digest in enumerate(hashes)),
                 'Invalid previous SHA-256 for ' + path)
         require(payload[path], 'Empty file: ' + path)
 
@@ -139,14 +149,15 @@ def changes_for(before, payload, original):
     # Firebase lists hashes of compressed blobs. The before manifest is based on
     # actual file bytes so it works with any Hosting gzip implementation.
     def check(path):
+        allowed = allowed_before(before[path])
         if path in original:
             data = read(path)
             if data == payload[path]:
                 return None
-            require(before[path] is not None and sha(data) == before[path],
+            require(sha(data) in allowed,
                     'This file has changed since the package was prepared: ' + path + '. No release was made.')
         else:
-            require(before[path] is None, 'A file to update is missing: ' + path + '. No release was made.')
+            require(allowed[0] is None, 'A file to update is missing: ' + path + '. No release was made.')
         return path
     with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
         return {p: payload[p] for p in pool.map(check, sorted(payload)) if p is not None}

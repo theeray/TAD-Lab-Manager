@@ -23,10 +23,10 @@ export function renderAttendance(main, mast, back) {
   main.innerHTML = `<article class="link-page cb-signup">
     <a class="cb-back" href="${back}">← Comic Book in a Day!</a>
     <header class="list-masthead">${mast}<h1>Sign up at BSU</h1>
-      <p>Comic Book in a Day · January 2027</p>
+      <p class="cb-date">Friday, January 15, 2027<span class="cb-hours">8 AM to 3 PM Central</span></p>
     </header>
     <div class="cb-box">
-      <p><strong>Attendance is free if you’re not competing.</strong> This form is for the BSU gathering only. Competitors must also register with Noblesville Creates.</p>
+      <p><strong>Attendance is free if you’re not competing.</strong> This form is for the Comic Book in a Day gathering at BSU in Bemidji. To compete, also register for the online event with Noblesville Creates.</p>
       <form id="comic-attendance" method="post" action="about:blank">
         <p class="cb-hint">Name and email are required. Your answers go to the BSU event organizer for attendance and emergency contact.</p>
         <label>Your name <input name="name" autocomplete="name" required maxlength="100"></label>

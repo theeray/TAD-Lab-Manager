@@ -16,7 +16,8 @@ clip-path:polygon(0 0,100% 27%,93% 35%,0 0,0 45%,84% 45%,84% 54%,0 54%,0 100%,93
 .cb-mark::after{left:auto;right:.45rem;transform:scaleX(-1)}
 .cb-event h1,.cb-signup h1,.cb-event h2,.cb-signup h2{font:400 clamp(2.25rem,10.8vw,4.6rem)/1.05 Bangers,Impact,sans-serif;letter-spacing:.025em}
 .cb-event h1,.cb-signup h1{transform:rotate(-2deg);text-shadow:2px 2px 0 #fff9e9,4px 4px 0 var(--red);margin:0 0 .35rem}
-.cb-event .cb-date{font-weight:700;font-size:clamp(.99rem,3.7vw,1.14rem);letter-spacing:.1em;text-transform:uppercase}
+.cb-event .cb-date,.cb-signup .cb-date{font-weight:700;font-size:clamp(.99rem,3.7vw,1.14rem);letter-spacing:.1em;text-transform:uppercase}
+.cb-hours{display:block;font-size:1.04em;letter-spacing:.025em;text-transform:none;font-weight:600}
 .cb-photo{width:100%;margin-top:.45rem;line-height:0;border:2.5px solid;border-radius:.75rem;overflow:hidden;background:white;box-shadow:3px 4px var(--shadow)}
 .cb-photo img,.cb-school{display:block;width:100%;height:auto}
 .cb-event .list-group h2,.cb-signup h2{font-size:clamp(1.7rem,5.7vw,2.15rem);letter-spacing:.045em;display:flex;align-items:center;gap:.85rem;margin-bottom:.8rem}
